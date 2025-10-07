@@ -1,0 +1,11 @@
+# requirements.txt
+Django==5.2.3
+Pillow==10.0.1
+django-crispy-forms==2.1
+crispy-bootstrap5==0.7
+gunicorn==21.2.0
+whitenoise==6.5.0
+
+# Choose your database:
+mysqlclient==2.2.0        # For MySQL
+# psycopg2-binary==2.9.7  # For PostgreSQL

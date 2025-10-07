@@ -1,0 +1,135 @@
+<!-- food/templates/food/cart.html -->
+{% extends 'food/base.html' %}
+
+{% block title %}Shopping Cart - FoodOrder{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-shopping-cart me-2"></i>Shopping Cart</h4>
+                </div>
+                <div class="card-body">
+                    {% if cart and cart.cart_items.all %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                    <th>Total</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in cart.cart_items.all %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if item.menu_item.image %}
+                                            <img src="{{ item.menu_item.image.url }}" 
+                                                 alt="{{ item.menu_item.name }}" 
+                                                 class="rounded me-3" 
+                                                 style="width: 60px; height: 60px; object-fit: cover;">
+                                            {% else %}
+                                            <img src="https://via.placeholder.com/60x60/ccc/999?text=No+Image" 
+                                                 alt="{{ item.menu_item.name }}" 
+                                                 class="rounded me-3" 
+                                                 style="width: 60px; height: 60px; object-fit: cover;">
+                                            {% endif %}
+                                            <div>
+                                                <h6 class="mb-1">{{ item.menu_item.name }}</h6>
+                                                <small class="text-muted">{{ item.menu_item.category.name }}</small>
+                                                {% if item.special_instructions %}
+                                                <br>
+                                                <small class="text-info">
+                                                    <i class="fas fa-sticky-note me-1"></i>{{ item.special_instructions }}
+                                                </small>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>${{ item.menu_item.price }}</td>
+                                    <td>
+                                        <form method="post" action="{% url 'update_cart_item' item.id %}" class="d-flex align-items-center">
+                                            {% csrf_token %}
+                                            <div class="input-group input-group-sm" style="width: 120px;">
+                                                <input type="number" name="quantity" value="{{ item.quantity }}" 
+                                                       min="1" max="20" class="form-control">
+                                                <button type="submit" class="btn btn-outline-primary">
+                                                    <i class="fas fa-sync-alt"></i>
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </td>
+                                    <td class="fw-bold">${{ item.total_price }}</td>
+                                    <td>
+                                        <form method="post" action="{% url 'remove_from_cart' item.id %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-danger btn-sm">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-shopping-cart fa-4x text-muted mb-3"></i>
+                        <h4>Your cart is empty</h4>
+                        <p class="text-muted">Add some delicious items from our menu!</p>
+                        <a href="{% url 'home' %}" class="btn btn-primary">
+                            <i class="fas fa-utensils me-2"></i>Browse Restaurants
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        {% if cart and cart.cart_items.all %}
+        <div class="col-lg-4">
+            <div class="card sticky-top" style="top: 100px;">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-receipt me-2"></i>Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal:</span>
+                        <span>${{ cart.total_price }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Delivery Fee:</span>
+                        <span>$2.99</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tax (8.5%):</span>
+                        <span>${{ cart.total_price|floatformat:2|add:"0.085"|floatformat:2 }}</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-3">
+                        <strong>Total:</strong>
+                        <strong>${{ cart.total_price|floatformat:2|add:"2.99"|add:"0.085"|floatformat:2 }}</strong>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'checkout' %}" class="btn btn-success btn-lg">
+                            <i class="fas fa-credit-card me-2"></i>Proceed to Checkout
+                        </a>
+                        <a href="{% url 'home' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-plus me-2"></i>Continue Shopping
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
